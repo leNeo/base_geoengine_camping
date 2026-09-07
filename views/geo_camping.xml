@@ -9,6 +9,7 @@
       <field name="arch" type="xml">
           <xpath expr="//field[@name='camping_place_ids']" position="before">
               <button class="btn-link" type="object" string="Show camping places in map" name="show_places_map" icon="fa-arrow-right"/>
+              <button class="btn-link" type="object" string="Show parking places in map" name="show_parcs_map" icon="fa-arrow-right"/>
           </xpath>
           <!--Modif 15 erreur<notebook>
               <page string="Default geometry for places and parcs">
@@ -71,6 +72,69 @@
         action="geoengine_view_camping_parc_action" groups="camping.group_camping_user"/>
 
 
+  <!-- "Plans" tab on the site form: editable contour + locatable equipment list -->
+  <record id="camping_site_form_inherit_geo" model="ir.ui.view">
+      <field name="name">camping.site.form.geo</field>
+      <field name="model">camping.site</field>
+      <field name="inherit_id" ref="camping.view_camping_site_form"/>
+      <field name="arch" type="xml">
+          <xpath expr="//page[@name='exploitations']" position="before">
+              <page string="Plans" name="plans">
+                  <h3>Contour du site</h3>
+                  <field name="x_default_geom" colspan="4"
+                         widget="geo_edit_map" nolabel="1"/>
+                  <h3 class="mt-4">Équipements à localiser</h3>
+                  <field name="equipment_ids" nolabel="1"
+                         context="{'default_site_id': id}">
+                      <list editable="bottom">
+                          <field name="sequence" widget="handle"/>
+                          <field name="equipment_type"/>
+                          <field name="name"/>
+                          <field name="x_the_point" optional="show"/>
+                          <field name="active" optional="hide"/>
+                      </list>
+                  </field>
+              </page>
+          </xpath>
+      </field>
+  </record>
+
+
+  <!-- GeoEngine view for camping.site (required by widget="geo_edit_map") -->
+  <record id="ir_ui_view_camping_site_geoview" model="ir.ui.view">
+      <field name="name">Camping site map view</field>
+      <field name="model">camping.site</field>
+      <field name="arch" type="xml">
+          <geoengine editable="1" limit="100">
+              <field name="display_name" select="1"/>
+              <field name="x_default_geom"/>
+              <t t-name="info_box">
+                  <div><field name="display_name"/></div>
+              </t>
+          </geoengine>
+      </field>
+  </record>
+
+  <record id="geoengine_raster_layer_campingsite_osm" model="geoengine.raster.layer">
+      <field name="raster_type">osm</field>
+      <field name="name">Open Street Map</field>
+      <field name="view_id" ref="ir_ui_view_camping_site_geoview"/>
+      <field eval="0" name="overlay"/>
+  </record>
+
+  <record id="geoengine_vector_layer_camping_site" model="geoengine.vector.layer">
+      <field name="name">Sites</field>
+      <field name="geo_repr">basic</field>
+      <field name="geo_field_id" ref="base_geoengine_camping.field_camping_site__x_default_geom"/>
+      <field name="view_id" ref="ir_ui_view_camping_site_geoview"/>
+      <field name="sequence">6</field>
+      <field name="active_on_startup" eval="True"/>
+      <!-- Very transparent: the site outline is a context layer; the OSM
+           background and any underlying detail must stay readable. -->
+      <field name="layer_opacity">0.05</field>
+  </record>
+
+
   <!-- GeoEngine views -->
   <!-- Camping -->
 
@@ -96,13 +160,23 @@
     <field eval="0" name="overlay"/>
   </record>
 
+  <record id="geoengine_vector_layer_camping" model="geoengine.vector.layer">
+    <field name="name">Campings</field>
+    <field name="geo_repr">basic</field>
+    <field name="geo_field_id" ref="base_geoengine_camping.field_camping__x_the_point"/>
+    <field name="view_id" ref="ir_ui_view_campingview0"/>
+    <field name="sequence">6</field>
+    <field name="active_on_startup" eval="True"/>
+    <field name="layer_opacity">0.8</field>
+  </record>
+
   <!-- Camping Place -->
 
   <record id="ir_ui_view_campingplaceview0" model="ir.ui.view">
     <field name="name">Camping place map view</field>
     <field name="model">camping.place</field>
     <field name="arch" type="xml">
-      <geoengine limit="10000">
+      <geoengine editable="1" limit="10000">
         <field name="display_name" select="1" />
         <field name="x_the_geom"/>
         <field name="actual_state"/>
@@ -123,19 +197,33 @@
     <field eval="0" name="overlay"/>
   </record>
 
+  <record id="geoengine_vector_layer_place" model="geoengine.vector.layer">
+    <field name="name">Places</field>
+    <field name="geo_repr">colored</field>
+    <field name="classification">unique</field>
+    <field name="geo_field_id" ref="base_geoengine_camping.field_camping_place__x_the_geom"/>
+    <field name="attribute_field_id" ref="camping.field_camping_place__actual_state"/>
+    <field name="view_id" ref="ir_ui_view_campingplaceview0"/>
+    <field name="sequence">6</field>
+    <field name="active_on_startup" eval="True"/>
+    <field name="layer_opacity">0.8</field>
+    <field name="display_polygon_labels" eval="True"/>
+  </record>
+
   <!-- Camping Parc -->
 
   <record id="ir_ui_view_campingparcview0" model="ir.ui.view">
     <field name="name">Camping parc map view</field>
     <field name="model">camping.parc</field>
     <field name="arch" type="xml">
-      <geoengine limit="10000">
-        <field name="parc_no" select="1" />
+      <geoengine editable="1" limit="10000">
+        <field name="display_name" select="1" />
+        <field name="parc_num" select="1" />
         <field name="camping_place_name" select="1" />
         <field name="x_the_geom"/>
         <t t-name="info_box">
           <div>
-            <field name="parc_no"/> - <field name="camping_place_name"/>
+            <field name="parc_num"/> - <field name="camping_place_name"/>
           </div>
         </t>
       </geoengine>
@@ -146,6 +234,18 @@
     <field name="name">Open Street Map</field>
     <field name="view_id" ref="ir_ui_view_campingparcview0"/>
     <field eval="0" name="overlay"/>
+  </record>
+
+  <record id="geoengine_vector_layer_parc" model="geoengine.vector.layer">
+    <field name="name">Parcs</field>
+    <field name="geo_repr">basic</field>
+    <field name="geo_field_id" ref="base_geoengine_camping.field_camping_parc__x_the_geom"/>
+    <field name="attribute_field_id" ref="camping.field_camping_parc__parc_num"/>
+    <field name="view_id" ref="ir_ui_view_campingparcview0"/>
+    <field name="sequence">6</field>
+    <field name="active_on_startup" eval="True"/>
+    <field name="layer_opacity">0.8</field>
+    <field name="display_polygon_labels" eval="True"/>
   </record>
 
 </odoo>
