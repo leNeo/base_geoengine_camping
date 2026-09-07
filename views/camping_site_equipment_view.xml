@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- ===================================================================
+         Camping Site Equipment — list / form / geoengine views
+         ================================================================ -->
+
+    <record id="view_camping_site_equipment_list" model="ir.ui.view">
+        <field name="name">camping.site.equipment.list</field>
+        <field name="model">camping.site.equipment</field>
+        <field name="arch" type="xml">
+            <list string="Équipements" editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="equipment_type"/>
+                <field name="name"/>
+                <field name="x_the_point" optional="show"/>
+                <field name="active" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_camping_site_equipment_form" model="ir.ui.view">
+        <field name="name">camping.site.equipment.form</field>
+        <field name="model">camping.site.equipment</field>
+        <field name="arch" type="xml">
+            <form string="Équipement">
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" string="Libellé"/>
+                        <h1><field name="name" placeholder="ex. Réception bâtiment A"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="site_id"/>
+                            <field name="equipment_type"/>
+                            <field name="active"/>
+                        </group>
+                        <group>
+                            <field name="sequence"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Position sur le plan" name="position">
+                            <field name="x_the_point" widget="geo_edit_map" nolabel="1"/>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="note" nolabel="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Geoengine view for equipment (used by widget="geo_edit_map" + map browsing) -->
+    <record id="ir_ui_view_camping_site_equipment_geoview" model="ir.ui.view">
+        <field name="name">Camping site equipment map</field>
+        <field name="model">camping.site.equipment</field>
+        <field name="arch" type="xml">
+            <geoengine editable="1" limit="500">
+                <field name="display_name" select="1"/>
+                <field name="equipment_type" select="1"/>
+                <field name="x_the_point"/>
+                <t t-name="info_box">
+                    <div>
+                        <field name="equipment_type"/> — <field name="name"/>
+                    </div>
+                </t>
+            </geoengine>
+        </field>
+    </record>
+
+    <record id="geoengine_raster_layer_equipment_osm" model="geoengine.raster.layer">
+        <field name="raster_type">osm</field>
+        <field name="name">Open Street Map</field>
+        <field name="view_id" ref="ir_ui_view_camping_site_equipment_geoview"/>
+        <field eval="0" name="overlay"/>
+    </record>
+
+    <record id="geoengine_vector_layer_equipment" model="geoengine.vector.layer">
+        <field name="name">Équipements</field>
+        <!-- 'colored' + classification=unique on equipment_type gives a
+             distinct color per type out of the box. -->
+        <field name="geo_repr">colored</field>
+        <field name="classification">unique</field>
+        <field name="geo_field_id" ref="base_geoengine_camping.field_camping_site_equipment__x_the_point"/>
+        <field name="attribute_field_id" ref="base_geoengine_camping.field_camping_site_equipment__equipment_type"/>
+        <field name="view_id" ref="ir_ui_view_camping_site_equipment_geoview"/>
+        <field name="sequence">6</field>
+        <field name="active_on_startup" eval="True"/>
+        <field name="layer_opacity">0.9</field>
+    </record>
+
+    <!-- Standalone action kept for direct references; no menu entry. -->
+    <record id="action_camping_site_equipment" model="ir.actions.act_window">
+        <field name="name">Équipements de site</field>
+        <field name="res_model">camping.site.equipment</field>
+        <field name="view_mode">list,form,geoengine</field>
+    </record>
+</odoo>

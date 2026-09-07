@@ -5,3 +5,5 @@ access_geoengine_camping_place_user,access on geoengine camping to camping user,
 access_geoengine_camping_place_all,Full access on geoengine camping to camping manager,model_camping_place,camping.group_camping_manager,1,1,1,1
 access_geoengine_camping_parc_user,access on geoengine camping to camping user,model_camping_parc,camping.group_camping_user,1,0,0,0
 access_geoengine_camping_parc_all,Full access on geoengine camping to camping manager,model_camping_parc,camping.group_camping_manager,1,1,1,1
+access_camping_site_equipment_user,access on site equipment to camping user,model_camping_site_equipment,camping.group_camping_user,1,0,0,0
+access_camping_site_equipment_all,Full access on site equipment to camping manager,model_camping_site_equipment,camping.group_camping_manager,1,1,1,1
