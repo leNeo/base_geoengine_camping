@@ -13,7 +13,7 @@ Fonctionnalités principales :
 Ce module dépend de `base_geoengine` et reste optionnel dans une stratégie
 de migration progressive vers Odoo 19.
  """,
- 'version': '19.0.1.1.0',
+ 'version': '19.0.1.2.0',
  'author': 'Caravanes Treyvaud S.A.',
  'category': 'GeoBI',
  'license': 'AGPL-3',

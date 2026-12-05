@@ -87,13 +87,17 @@ const STATE_COLORS = {
     loc_caravane: "#2196F3", // bleu — caravane en location
     loc_mobilhome: "#9C27B0", // violet — mobilhome en location
 };
-const DEFAULT_LIBRE_COLOR = "#4CAF50"; // vert pour "Libre", "libre dès le..."
+const DEFAULT_LIBRE_COLOR = "#4CAF50"; // vert pour "Libre"
+// vert clair — occupée aujourd'hui, libre toute la saison prochaine
+// ("libre dès la saison prochaine", camping/models/camping.py FREE_FROM_NEXT_SEASON)
+const FREE_FROM_NEXT_SEASON_COLOR = "#B2FF59";
 const LEGEND_MAX_ITEMS = 10;
 
 function getStateColor(value, opacity) {
     const lower = (value || "").toLowerCase();
     const hex =
         STATE_COLORS[lower] ||
+        (lower.startsWith("libre dès") && FREE_FROM_NEXT_SEASON_COLOR) ||
         (lower.startsWith("libre") ? DEFAULT_LIBRE_COLOR : "#9E9E9E");
     return typeof chroma !== "undefined" ? chroma(hex).alpha(opacity).css() : hex;
 }

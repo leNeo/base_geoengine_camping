@@ -180,9 +180,13 @@
         <field name="display_name" select="1" />
         <field name="x_the_geom"/>
         <field name="actual_state"/>
+        <field name="rented_by"/>
         <t t-name="info_box">
           <div>
             <field name="display_name"/>
+          </div>
+          <div>
+            <field name="rented_by"/>
           </div>
         </t>
       </geoengine>
